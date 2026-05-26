@@ -12,8 +12,6 @@ import Register from "./pages/Register";
 
 import Dashboard from "./pages/Dashboard";
 
-import Workouts from "./pages/Workouts";
-
 import Meals from "./pages/Meals";
 
 import Analytics from "./pages/Analytics";
@@ -56,32 +54,9 @@ function App() {
 
                 <Sidebar />
 
-                <div className="flex-1 ml-[110px]">
+                <div className="flex-1 w-full md:ml-[110px]">
 
                   <Dashboard />
-
-                </div>
-
-              </div>
-
-            </ProtectedRoute>
-
-          }
-        />
-
-        <Route
-          path="/workouts"
-          element={
-
-            <ProtectedRoute>
-
-              <div className="flex bg-[#0b1120] min-h-screen text-white">
-
-                <Sidebar />
-
-                <div className="flex-1 ml-[110px]">
-
-                  <Workouts />
 
                 </div>
 
@@ -102,7 +77,7 @@ function App() {
 
                 <Sidebar />
 
-                <div className="flex-1 ml-[110px]">
+                <div className="flex-1 w-full md:ml-[110px]">
 
                   <Meals />
 
@@ -125,7 +100,7 @@ function App() {
 
                 <Sidebar />
 
-                <div className="flex-1 ml-[110px]">
+                <div className="flex-1 w-full md:ml-[110px]">
 
                   <Analytics />
 
@@ -148,7 +123,7 @@ function App() {
 
                 <Sidebar />
 
-                <div className="flex-1 ml-[110px]">
+                <div className="flex-1 w-full md:ml-[110px]">
 
                   <Profile />
 

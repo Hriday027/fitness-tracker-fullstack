@@ -8,6 +8,13 @@ import { Player } from "@lottiefiles/react-lottie-player";
 
 import fitnessAnimation from "../assets/fitness-animation.json";
 
+import LoadingScreen
+from "../components/LoadingScreen";
+
+import toast
+
+from "react-hot-toast";
+
 import {
 
   LineChart,
@@ -29,13 +36,32 @@ function Dashboard() {
     status: ""
 
   });
+  const [
+
+  loading,
+
+  setLoading
+
+] = useState(true);
+
+const [
+
+  savingWorkout,
+
+  setSavingWorkout
+
+] = useState(false);
+
 
   const [workouts, setWorkouts] = useState([]);
 
   const [weeklyStats, setWeeklyStats] = useState([]);
 
+  const [profile, setProfile] = useState(null);
+
   const [showWorkoutModal, setShowWorkoutModal] = useState(false);
 
+  
   const [workoutData, setWorkoutData] = useState({
 
     category: "Strength",
@@ -58,11 +84,35 @@ function Dashboard() {
 
   useEffect(() => {
 
-  fetchSummary();
+  const loadDashboard = async () => {
 
-  fetchWorkouts();
+    try {
 
-  fetchWeeklyStats();
+      await fetchSummary();
+
+      await fetchWorkouts();
+
+      await fetchWeeklyStats();
+
+      await fetchProfile();
+
+    }
+
+    catch (error) {
+
+      console.log(error);
+
+    }
+
+    finally {
+
+      setLoading(false);
+
+    }
+
+  };
+
+  loadDashboard();
 
 }, []);
 
@@ -70,7 +120,7 @@ function Dashboard() {
 
     try {
 
-      const token = localStorage.getItem("token");
+      const token = sessionStorage.getItem("token");
 
       const response = await axios.get(
 
@@ -99,7 +149,7 @@ function Dashboard() {
   try {
 
     const token =
-      localStorage.getItem("token");
+      sessionStorage.getItem("token");
 
     const response = await axios.get(
 
@@ -128,7 +178,7 @@ const fetchWeeklyStats = async () => {
   try {
 
     const token =
-      localStorage.getItem("token");
+      sessionStorage.getItem("token");
 
     const response = await axios.get(
 
@@ -152,6 +202,37 @@ const fetchWeeklyStats = async () => {
 
 };
 
+const fetchProfile = async () => {
+
+  try {
+
+    const token =
+      sessionStorage.getItem("token");
+
+    const response = await axios.get(
+
+      `${BASE_URL}/api/profile`,
+
+      {
+        headers: {
+          authorization: token
+        }
+      }
+
+    );
+
+    setProfile(response.data);
+
+  }
+
+  catch (error) {
+
+    console.log(error);
+
+  }
+
+};
+
   const handleChange = (e) => {
 
     setWorkoutData({
@@ -166,10 +247,12 @@ const fetchWeeklyStats = async () => {
 
   const handleWorkoutSubmit = async () => {
 
+    setSavingWorkout(true);
+
     try {
 
       const token =
-        localStorage.getItem("token");
+        sessionStorage.getItem("token");
 
       await axios.post(
 
@@ -185,9 +268,11 @@ const fetchWeeklyStats = async () => {
 
       );
 
-      fetchSummary();
+      await fetchSummary();
 
-      fetchWorkouts();
+      await fetchWorkouts();
+
+      await fetchWeeklyStats();
 
       setWorkoutData({
 
@@ -211,14 +296,35 @@ const fetchWeeklyStats = async () => {
 
       setShowWorkoutModal(false);
 
+      toast.success(
+
+  "Workout saved successfully"
+
+);
+
     } catch (error) {
 
-      console.log(error);
+        console.log(
 
-      alert("Failed to save workout");
+  error.response?.data ||
 
-    }
+  error.message
 
+);
+
+        toast.error(
+
+          "Failed to save workout"
+
+        );
+
+      }
+
+      finally {
+
+        setSavingWorkout(false);
+
+      }
   };
 
   const currentHour = new Date().getHours();
@@ -248,6 +354,194 @@ const fetchWeeklyStats = async () => {
     greeting = "Night Reset ✨";
 
   }
+
+  let bmiStatus = "";
+
+if (profile?.bmi < 18.5) {
+
+  bmiStatus = "Underweight";
+
+}
+
+else if (profile?.bmi < 25) {
+
+  bmiStatus = "Healthy";
+
+}
+
+else if (profile?.bmi < 30) {
+
+  bmiStatus = "Overweight";
+
+}
+
+else {
+
+  bmiStatus = "Obese";
+
+}
+let calorieInsight = "";
+
+let calorieDescription = "";
+
+
+if (summary.netCalories > 800) {
+
+  calorieInsight =
+
+    "Large Calorie Gap";
+
+  calorieDescription =
+
+    "You still have a high calorie deficit today.";
+
+}
+
+else if (summary.netCalories > 300) {
+
+  calorieInsight =
+
+    "Balanced Intake";
+
+  calorieDescription =
+
+    "Your nutrition intake is aligned with your target.";
+
+}
+
+else if (summary.netCalories >= 0) {
+
+  calorieInsight =
+
+    "Close To Goal";
+
+  calorieDescription =
+
+    "You're nearing your recommended calorie target.";
+
+}
+
+else {
+
+  calorieInsight =
+
+    "Calorie Target Exceeded";
+
+  calorieDescription =
+
+    "Your intake exceeded today's recommended range.";
+
+}
+
+
+
+let bmiInsight = "";
+
+let bmiDescription = "";
+
+
+if (profile?.bmi < 18.5) {
+
+  bmiInsight =
+
+    "Low Body Mass";
+
+  bmiDescription =
+
+    "Consider increasing calorie and protein intake.";
+
+}
+
+else if (profile?.bmi < 25) {
+
+  bmiInsight =
+
+    "Healthy BMI Range";
+
+  bmiDescription =
+
+    "Your body metrics are currently well balanced.";
+
+}
+
+else if (profile?.bmi < 30) {
+
+  bmiInsight =
+
+    "Elevated BMI";
+
+  bmiDescription =
+
+    "A slight calorie deficit may improve body composition.";
+
+}
+
+else {
+
+  bmiInsight =
+
+    "High BMI Range";
+
+  bmiDescription =
+
+    "Focus on sustainable calorie control and activity.";
+
+}
+
+
+
+let workoutInsight = "";
+
+let workoutDescription = "";
+
+
+if (summary.totalBurned > 700) {
+
+  workoutInsight =
+
+    "High Activity Day";
+
+  workoutDescription =
+
+    "Excellent calorie burn and workout consistency today.";
+
+}
+
+else if (summary.totalBurned > 300) {
+
+  workoutInsight =
+
+    "Solid Workout Progress";
+
+  workoutDescription =
+
+    "Your activity level is supporting your fitness goal.";
+
+}
+
+else if (summary.totalBurned > 0) {
+
+  workoutInsight =
+
+    "Light Activity Logged";
+
+  workoutDescription =
+
+    "A little more movement can improve daily performance.";
+
+}
+
+else {
+
+  workoutInsight =
+
+    "No Workout Logged";
+
+  workoutDescription =
+
+    "Track a workout today to improve activity insights.";
+
+}
 
   const strengthExercises = {
 
@@ -286,6 +580,12 @@ const fetchWeeklyStats = async () => {
 
   };
 
+  if (loading) {
+
+  return <LoadingScreen />
+
+}
+
   return (
 
     <div className="min-h-screen bg-[#0b1120] text-white overflow-hidden relative">
@@ -298,7 +598,7 @@ const fetchWeeklyStats = async () => {
 
       {/* Main Container */}
 
-      <div className="relative z-10 px-5 md:px-10 py-8">
+      <div className="relative z-10 px-4 sm:px-6 md:px-10 py-6 md:py-8">
 
         {/* Header */}
 
@@ -306,7 +606,7 @@ const fetchWeeklyStats = async () => {
 
           <div>
 
-            <h1 className="text-3xl md:text-5xl font-bold tracking-tight">
+            <h1 className="text-2xl sm:text-3xl md:text-5xl font-bold tracking-tight">
 
               {greeting}
 
@@ -333,7 +633,7 @@ const fetchWeeklyStats = async () => {
 
         {/* Bento Grid */}
 
-        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 md:gap-6">
 
           {/* Main Card */}
 
@@ -341,11 +641,11 @@ const fetchWeeklyStats = async () => {
 
             <p className="text-slate-400 mb-3">
 
-              Net Calories
+              Calories Remaining
 
             </p>
 
-            <h2 className="text-6xl font-bold mb-6">
+            <h2 className="text-4xl sm:text-5xl md:text-6xl font-bold mb-6">
 
               {summary.netCalories}
 
@@ -452,7 +752,7 @@ const fetchWeeklyStats = async () => {
 
               <h2 className="text-5xl font-bold text-cyan-400">
 
-                {summary.recommendedCalories}
+                {profile?.recommendedCalories || 0}
 
               </h2>
 
@@ -478,13 +778,13 @@ const fetchWeeklyStats = async () => {
 
             <h2 className="text-5xl font-bold text-white mb-3">
 
-              23.7
+              {profile?.bmi || "--"}
 
             </h2>
 
             <p className="text-sky-300 text-sm">
 
-              Healthy range
+              {bmiStatus}
 
             </p>
 
@@ -494,7 +794,7 @@ const fetchWeeklyStats = async () => {
 
         {/* Bottom Section */}
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-8">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 md:gap-6 mt-8">
 
           {/* Insights */}
 
@@ -528,13 +828,13 @@ const fetchWeeklyStats = async () => {
 
                 <h3 className="font-semibold text-lg mb-2">
 
-                  Calorie Balance Stable
+                  {calorieInsight}
 
                 </h3>
 
                 <p className="text-slate-400 text-sm leading-relaxed">
 
-                  Your calorie intake is aligned with your daily target.
+                  {calorieDescription}
 
                 </p>
 
@@ -544,13 +844,13 @@ const fetchWeeklyStats = async () => {
 
                 <h3 className="font-semibold text-lg mb-2">
 
-                  Workout Performance Improved
+                  {bmiInsight}
 
                 </h3>
 
                 <p className="text-slate-400 text-sm leading-relaxed">
 
-                  You burned more calories today compared to your average.
+                  {bmiDescription}
 
                 </p>
 
@@ -560,13 +860,13 @@ const fetchWeeklyStats = async () => {
 
                 <h3 className="font-semibold text-lg mb-2">
 
-                  Hydration Reminder
+                  {workoutInsight}
 
                 </h3>
 
                 <p className="text-slate-400 text-sm leading-relaxed">
 
-                  Drink more water to maintain recovery and energy levels.
+                  {workoutDescription}
 
                 </p>
 
@@ -630,7 +930,7 @@ const fetchWeeklyStats = async () => {
 
             </p>
 
-            <h2 className="text-3xl font-bold">
+            <h2 className="text-2xl sm:text-3xl font-bold">
 
                 Workout Timeline
 
@@ -662,7 +962,7 @@ const fetchWeeklyStats = async () => {
                     className="bg-white/5 border border-white/5 rounded-3xl p-6 hover:bg-white/[0.07] transition duration-300"
                 >
 
-                    <div className="flex items-center justify-between">
+                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-5">
 
                     {/* Left */}
 
@@ -757,7 +1057,7 @@ const fetchWeeklyStats = async () => {
 
             </p>
 
-            <h2 className="text-3xl font-bold">
+            <h2 className= "text-2xl sm:text-3xl font-bold">
 
                 Calories Burned
 
@@ -773,7 +1073,7 @@ const fetchWeeklyStats = async () => {
 
         </div>
 
-        <div className="h-[320px]">
+        <div className="h-[240px] sm:h-[280px] md:h-[320px]">
 
             <ResponsiveContainer width="100%" height="100%">
 
@@ -818,7 +1118,7 @@ const fetchWeeklyStats = async () => {
 
             <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 backdrop-blur-sm px-5">
 
-              <div className="w-full max-w-xl bg-gradient-to-br from-[#0f172a] via-[#082f49] to-[#0f172a] border border-cyan-500/10 rounded-[32px] p-10 shadow-2xl shadow-cyan-500/10 relative overflow-hidden">
+              <div className="w-full max-w-xl max-h-[90vh] overflow-y-auto bg-gradient-to-br from-[#0f172a] via-[#082f49] to-[#0f172a] border border-cyan-500/10 rounded-[32px] p-5 sm:p-7 md:p-10 shadow-2xl shadow-cyan-500/10 relative overflow-hidden">
 
                 <div className="absolute top-[-50px] right-[-50px] w-40 h-40 bg-cyan-400/10 rounded-full blur-3xl"></div>
 
@@ -836,7 +1136,7 @@ const fetchWeeklyStats = async () => {
 
                       </p>
 
-                      <h2 className="text-4xl font-bold text-white">
+                      <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold text-white">
 
                         Add Workout
 
@@ -980,7 +1280,7 @@ const fetchWeeklyStats = async () => {
 
                           </select>
 
-                          <div className="grid grid-cols-3 gap-4">
+                          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
 
                             <input
                               type="number"
@@ -1069,10 +1369,18 @@ const fetchWeeklyStats = async () => {
 
                     <button
                       onClick={handleWorkoutSubmit}
-                      className="w-full bg-gradient-to-r from-cyan-500 to-blue-600 rounded-2xl p-5 text-lg font-bold hover:scale-[1.02] transition duration-300 shadow-lg shadow-cyan-500/10"
+                      disabled={savingWorkout}
+                      className="w-full bg-gradient-to-r from-cyan-500 to-blue-600 rounded-2xl p-5 text-lg font-bold hover:scale-[1.02] transition duration-300 shadow-lg shadow-cyan-500/10 disabled:opacity-60 disabled:cursor-not-allowed"
                     >
 
-                      Save Workout
+                      {
+                        savingWorkout
+
+                          ? "Saving..."
+
+                          : "Save Workout"
+
+                      }
 
                     </button>
 

@@ -40,7 +40,7 @@ function Login() {
 
       );
 
-      localStorage.setItem(
+      sessionStorage.setItem(
         "token",
         response.data.token
       );

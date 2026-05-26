@@ -2,9 +2,12 @@ import { useEffect, useState } from "react";
 
 import axios from "axios";
 
-import { Plus, X } from "lucide-react";
+import { Plus, X, Trash2 } from "lucide-react";
 
 import { BASE_URL } from "../utils/api";
+
+import LoadingScreen
+from "../components/LoadingScreen";
 
 function Meals() {
 
@@ -22,9 +25,9 @@ function Meals() {
 
   const [meals, setMeals] = useState([]);
 
-  const foodOptions = [
+  const [profile, setProfile] = useState(null);
 
-    // Breakfast
+  const foodOptions = [
 
     "Oats",
     "Poha",
@@ -34,8 +37,6 @@ function Meals() {
     "Egg",
     "Milk",
     "GreekYogurt",
-
-    // Indian Meals
 
     "Rice",
     "BrownRice",
@@ -48,29 +49,21 @@ function Meals() {
     "Fish",
     "Biryani",
 
-    // Fruits
-
     "Banana",
     "Apple",
     "Mango",
     "Orange",
     "Watermelon",
 
-    // Snacks
-
     "Almonds",
     "Cashews",
     "Popcorn",
     "DarkChocolate",
 
-    // Fitness Foods
-
     "WheyProtein",
     "Tofu",
     "SweetPotato",
     "Broccoli",
-
-    // Drinks
 
     "Coffee",
     "GreenTea",
@@ -95,7 +88,7 @@ function Meals() {
     try {
 
       const token =
-        localStorage.getItem("token");
+        sessionStorage.getItem("token");
 
       const response = await axios.get(
 
@@ -119,12 +112,43 @@ function Meals() {
 
   };
 
+  const fetchProfile = async () => {
+
+  try {
+
+    const token =
+      sessionStorage.getItem("token");
+
+    const response = await axios.get(
+
+      `${BASE_URL}/api/profile`,
+
+      {
+        headers: {
+          authorization: token
+        }
+      }
+
+    );
+
+    setProfile(response.data);
+
+  }
+
+  catch (error) {
+
+    console.log(error);
+
+  }
+
+};
+
   const handleMealSubmit = async () => {
 
     try {
 
       const token =
-        localStorage.getItem("token");
+        sessionStorage.getItem("token");
 
       await axios.post(
 
@@ -164,11 +188,42 @@ function Meals() {
 
   };
 
+  const handleDeleteMeal = async (id) => {
+
+    try {
+
+      const token =
+        sessionStorage.getItem("token");
+
+      await axios.delete(
+
+        `${BASE_URL}/api/meals/${id}`,
+
+        {
+          headers: {
+            authorization: token
+          }
+        }
+
+      );
+
+      fetchMeals();
+
+    } catch (error) {
+
+      console.log(error);
+
+    }
+
+  };
+
   useEffect(() => {
 
-    fetchMeals();
+  fetchMeals();
 
-  }, []);
+  fetchProfile();
+
+}, []);
 
   const breakfastMeals = meals.filter(
 
@@ -196,65 +251,113 @@ function Meals() {
 
   const totalCalories = meals.reduce(
 
-  (acc, meal) => acc + meal.calories,
+    (acc, meal) => acc + meal.calories,
 
-  0
+    0
+
+  );
+
+  const totalProtein = meals.reduce(
+
+    (acc, meal) => acc + meal.protein,
+
+    0
+
+  );
+
+  const totalCarbs = meals.reduce(
+
+    (acc, meal) => acc + meal.carbs,
+
+    0
+
+  );
+
+  const totalFat = meals.reduce(
+
+    (acc, meal) => acc + meal.fat,
+
+    0
+
+  );
+
+  const breakfastCalories = breakfastMeals.reduce(
+
+    (acc, meal) => acc + meal.calories,
+
+    0
+
+  );
+
+  const lunchCalories = lunchMeals.reduce(
+
+    (acc, meal) => acc + meal.calories,
+
+    0
+
+  );
+
+  const dinnerCalories = dinnerMeals.reduce(
+
+    (acc, meal) => acc + meal.calories,
+
+    0
+
+  );
+
+  const snackCalories = snackMeals.reduce(
+
+    (acc, meal) => acc + meal.calories,
+
+    0
+
+  );
+
+  const calorieGoal =
+
+  profile?.recommendedCalories || 0;
+
+const proteinGoal =
+
+  profile?.recommendedProtein || 0;
+
+const carbsGoal =
+
+  profile?.recommendedCarbs || 0;
+
+const fatGoal =
+
+  profile?.recommendedFat || 0;
+
+const calorieProgress = Math.min(
+
+  (totalCalories / calorieGoal) * 100,
+
+  100
 
 );
 
-const totalProtein = meals.reduce(
+const proteinProgress = Math.min(
 
-  (acc, meal) => acc + meal.protein,
+  (totalProtein / proteinGoal) * 100,
 
-  0
-
-);
-
-const totalCarbs = meals.reduce(
-
-  (acc, meal) => acc + meal.carbs,
-
-  0
+  100
 
 );
 
-const totalFat = meals.reduce(
+const carbsProgress = Math.min(
 
-  (acc, meal) => acc + meal.fat,
+  (totalCarbs / carbsGoal) * 100,
 
-  0
-
-);
-
-const breakfastCalories = breakfastMeals.reduce(
-
-  (acc, meal) => acc + meal.calories,
-
-  0
+  100
 
 );
 
-const lunchCalories = lunchMeals.reduce(
+const fatProgress = Math.min(
 
-  (acc, meal) => acc + meal.calories,
+  (totalFat / fatGoal) * 100,
 
-  0
-
-);
-
-const dinnerCalories = dinnerMeals.reduce(
-
-  (acc, meal) => acc + meal.calories,
-
-  0
-
-);
-
-const snackCalories = snackMeals.reduce(
-
-  (acc, meal) => acc + meal.calories,
-
-  0
+  100
 
 );
 
@@ -319,7 +422,7 @@ const snackCalories = snackMeals.reduce(
 
           <h2 className="text-5xl font-semibold text-[#fffaf5]">
 
-            0
+            {totalCalories}
 
           </h2>
 
@@ -399,389 +502,307 @@ const snackCalories = snackMeals.reduce(
 
       </div>
 
+      {/* Macro Progress */}
+
+<div className="bg-[#1a1613] border border-[#2b241f] rounded-[32px] p-8 mb-12">
+
+  <div className="mb-10">
+
+    <p className="text-[#c7b8ab] text-sm mb-2">
+
+      Daily Targets
+
+    </p>
+
+    <h2 className="text-3xl font-semibold">
+
+      Nutrition Progress
+
+    </h2>
+
+  </div>
+
+  <div className="space-y-8">
+
+    {/* Calories */}
+
+    <div>
+
+      <div className="flex items-center justify-between mb-3">
+
+        <p className="text-[#f5efe9] font-medium">
+
+          Calories
+
+        </p>
+
+        <p className="text-[#9f9489] text-sm">
+
+          {totalCalories} / {calorieGoal} kcal
+
+        </p>
+
+      </div>
+
+      <div className="w-full h-3 bg-[#2a231e] rounded-full overflow-hidden">
+
+        <div
+          style={{
+            width: `${calorieProgress}%`
+          }}
+          className="h-full bg-[#f0c9a4] rounded-full transition-all duration-500"
+        />
+
+      </div>
+
+    </div>
+
+    {/* Protein */}
+
+    <div>
+
+      <div className="flex items-center justify-between mb-3">
+
+        <p className="text-[#f5efe9] font-medium">
+
+          Protein
+
+        </p>
+
+        <p className="text-[#9f9489] text-sm">
+
+          {totalProtein} / {proteinGoal} g
+
+        </p>
+
+      </div>
+
+      <div className="w-full h-3 bg-[#2a231e] rounded-full overflow-hidden">
+
+        <div
+          style={{
+            width: `${proteinProgress}%`
+          }}
+          className="h-full bg-[#d8b08c] rounded-full transition-all duration-500"
+        />
+
+      </div>
+
+    </div>
+
+    {/* Carbs */}
+
+    <div>
+
+      <div className="flex items-center justify-between mb-3">
+
+        <p className="text-[#f5efe9] font-medium">
+
+          Carbs
+
+        </p>
+
+        <p className="text-[#9f9489] text-sm">
+
+          {totalCarbs} / {carbsGoal} g
+
+        </p>
+
+      </div>
+
+      <div className="w-full h-3 bg-[#2a231e] rounded-full overflow-hidden">
+
+        <div
+          style={{
+            width: `${carbsProgress}%`
+          }}
+          className="h-full bg-[#c8925b] rounded-full transition-all duration-500"
+        />
+
+      </div>
+
+    </div>
+
+    {/* Fats */}
+
+    <div>
+
+      <div className="flex items-center justify-between mb-3">
+
+        <p className="text-[#f5efe9] font-medium">
+
+          Fats
+
+        </p>
+
+        <p className="text-[#9f9489] text-sm">
+
+          {totalFat} / {fatGoal} g
+
+        </p>
+
+      </div>
+
+      <div className="w-full h-3 bg-[#2a231e] rounded-full overflow-hidden">
+
+        <div
+          style={{
+            width: `${fatProgress}%`
+          }}
+          className="h-full bg-[#b97850] rounded-full transition-all duration-500"
+        />
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
       {/* Meal Sections */}
 
       <div className="space-y-8">
 
-        {/* Breakfast */}
-
-        <div className="bg-[#1a1613] border border-[#2b241f] rounded-[30px] p-8">
-
-          <div className="flex items-center justify-between mb-8">
-
-            <div>
-
-              <p className="text-[#c7b8ab] text-sm mb-2">
-
-                Morning Meal
-
-              </p>
-
-              <h2 className="text-3xl font-semibold">
-
-                Breakfast
-
-              </h2>
-
-            </div>
-
-            <p className="text-[#8d8177]">
-
-              {breakfastCalories} kcal
-
-            </p>
-
-          </div>
-
-          {
-            breakfastMeals.length === 0 ? (
-
-              <div className="text-[#7f746a] text-sm">
-
-                No meals added yet.
-
-              </div>
-
-            ) : (
-
-              <div className="space-y-4">
-
-                {
-                  breakfastMeals.map((meal) => (
-
-                    <div
-                      key={meal._id}
-                      className="flex items-center justify-between border-b border-[#2a231e] pb-4"
-                    >
-
-                      <div>
-
-                        <h3 className="text-lg text-[#f8f5f2] font-medium">
-
-                          {meal.foodName}
-
-                        </h3>
-
-                        <p className="text-[#8f8478] text-sm mt-1">
-
-                          {meal.quantity}g
-
-                        </p>
-
-                      </div>
-
-                      <div className="text-right">
-
-                        <p className="text-[#f0e2d2] font-medium">
-
-                          {meal.calories} kcal
-
-                        </p>
-
-                        <p className="text-[#7f746a] text-sm mt-1">
-
-                          P {meal.protein}g • C {meal.carbs}g • F {meal.fat}g
-
-                        </p>
-
-                      </div>
-
-                    </div>
-
-                  ))
-                }
-
-              </div>
-
-            )
-          }
-
-        </div>
-
-        {/* Lunch */}
-
-<div className="bg-[#1a1613] border border-[#2b241f] rounded-[30px] p-8">
-
-  <div className="flex items-center justify-between mb-8">
-
-    <div>
-
-      <p className="text-[#c7b8ab] text-sm mb-2">
-
-        Midday Meal
-
-      </p>
-
-      <h2 className="text-3xl font-semibold">
-
-        Lunch
-
-      </h2>
-
-    </div>
-
-    <p className="text-[#8d8177]">
-
-      {lunchCalories} kcal
-
-    </p>
-
-  </div>
-
-  {
-    lunchMeals.length === 0 ? (
-
-      <div className="text-[#7f746a] text-sm">
-
-        No meals added yet.
-
-      </div>
-
-    ) : (
-
-      <div className="space-y-4">
-
         {
-          lunchMeals.map((meal) => (
+          [
+            {
+              title: "Breakfast",
+              subtitle: "Morning Meal",
+              meals: breakfastMeals,
+              calories: breakfastCalories
+            },
+            {
+              title: "Lunch",
+              subtitle: "Midday Meal",
+              meals: lunchMeals,
+              calories: lunchCalories
+            },
+            {
+              title: "Dinner",
+              subtitle: "Evening Meal",
+              meals: dinnerMeals,
+              calories: dinnerCalories
+            },
+            {
+              title: "Snacks",
+              subtitle: "Light Intake",
+              meals: snackMeals,
+              calories: snackCalories
+            }
+          ].map((section) => (
 
             <div
-              key={meal._id}
-              className="flex items-center justify-between border-b border-[#2a231e] pb-4"
+              key={section.title}
+              className="bg-[#1a1613] border border-[#2b241f] rounded-[30px] p-8"
             >
 
-              <div>
+              <div className="flex items-center justify-between mb-8">
 
-                <h3 className="text-lg text-[#f8f5f2] font-medium">
+                <div>
 
-                  {meal.foodName}
+                  <p className="text-[#c7b8ab] text-sm mb-2">
 
-                </h3>
+                    {section.subtitle}
 
-                <p className="text-[#8f8478] text-sm mt-1">
+                  </p>
 
-                  {meal.quantity}g
+                  <h2 className="text-3xl font-semibold">
 
-                </p>
+                    {section.title}
 
-              </div>
+                  </h2>
 
-              <div className="text-right">
+                </div>
 
-                <p className="text-[#f0e2d2] font-medium">
+                <p className="text-[#8d8177]">
 
-                  {meal.calories} kcal
-
-                </p>
-
-                <p className="text-[#7f746a] text-sm mt-1">
-
-                  P {meal.protein}g • C {meal.carbs}g • F {meal.fat}g
+                  {section.calories} kcal
 
                 </p>
 
               </div>
+
+              {
+                section.meals.length === 0 ? (
+
+                  <div className="text-[#7f746a] text-sm">
+
+                    No meals added yet.
+
+                  </div>
+
+                ) : (
+
+                  <div className="space-y-4">
+
+                    {
+                      section.meals.map((meal) => (
+
+                        <div
+                          key={meal._id}
+                          className="flex items-center justify-between border-b border-[#2a231e] pb-4"
+                        >
+
+                          <div>
+
+                            <h3 className="text-lg text-[#f8f5f2] font-medium">
+
+                              {meal.foodName}
+
+                            </h3>
+
+                            <p className="text-[#8f8478] text-sm mt-1">
+
+                              {meal.quantity}g
+
+                            </p>
+
+                          </div>
+
+                          <div className="flex items-center gap-5">
+
+                            <div className="text-right">
+
+                              <p className="text-[#f0e2d2] font-medium">
+
+                                {meal.calories} kcal
+
+                              </p>
+
+                              <p className="text-[#7f746a] text-sm mt-1">
+
+                                P {meal.protein}g • C {meal.carbs}g • F {meal.fat}g
+
+                              </p>
+
+                            </div>
+
+                            <button
+                              onClick={() => handleDeleteMeal(meal._id)}
+                              className="text-[#7f746a] hover:text-red-400 transition"
+                            >
+
+                              <Trash2 size={24} />
+
+                            </button>
+
+                          </div>
+
+                        </div>
+
+                      ))
+                    }
+
+                  </div>
+
+                )
+              }
 
             </div>
 
           ))
         }
-
-      </div>
-
-    )
-  }
-
-</div>
-
-{/* Dinner */}
-
-<div className="bg-[#1a1613] border border-[#2b241f] rounded-[30px] p-8">
-
-  <div className="flex items-center justify-between mb-8">
-
-    <div>
-
-      <p className="text-[#c7b8ab] text-sm mb-2">
-
-        Evening Meal
-
-      </p>
-
-      <h2 className="text-3xl font-semibold">
-
-        Dinner
-
-      </h2>
-
-    </div>
-
-    <p className="text-[#8d8177]">
-
-      {dinnerCalories} kcal
-
-    </p>
-
-  </div>
-
-  {
-    dinnerMeals.length === 0 ? (
-
-      <div className="text-[#7f746a] text-sm">
-
-        No meals added yet.
-
-      </div>
-
-    ) : (
-
-      <div className="space-y-4">
-
-        {
-          dinnerMeals.map((meal) => (
-
-            <div
-              key={meal._id}
-              className="flex items-center justify-between border-b border-[#2a231e] pb-4"
-            >
-
-              <div>
-
-                <h3 className="text-lg text-[#f8f5f2] font-medium">
-
-                  {meal.foodName}
-
-                </h3>
-
-                <p className="text-[#8f8478] text-sm mt-1">
-
-                  {meal.quantity}g
-
-                </p>
-
-              </div>
-
-              <div className="text-right">
-
-                <p className="text-[#f0e2d2] font-medium">
-
-                  {meal.calories} kcal
-
-                </p>
-
-                <p className="text-[#7f746a] text-sm mt-1">
-
-                  P {meal.protein}g • C {meal.carbs}g • F {meal.fat}g
-
-                </p>
-
-              </div>
-
-            </div>
-
-          ))
-        }
-
-      </div>
-
-    )
-  }
-
-</div>
-
-{/* Snacks */}
-
-<div className="bg-[#1a1613] border border-[#2b241f] rounded-[30px] p-8">
-
-  <div className="flex items-center justify-between mb-8">
-
-    <div>
-
-      <p className="text-[#c7b8ab] text-sm mb-2">
-
-        Light Intake
-
-      </p>
-
-      <h2 className="text-3xl font-semibold">
-
-        Snacks
-
-      </h2>
-
-    </div>
-
-    <p className="text-[#8d8177]">
-
-      {snackCalories} kcal
-
-    </p>
-
-  </div>
-
-  {
-    snackMeals.length === 0 ? (
-
-      <div className="text-[#7f746a] text-sm">
-
-        No meals added yet.
-
-      </div>
-
-    ) : (
-
-      <div className="space-y-4">
-
-        {
-          snackMeals.map((meal) => (
-
-            <div
-              key={meal._id}
-              className="flex items-center justify-between border-b border-[#2a231e] pb-4"
-            >
-
-              <div>
-
-                <h3 className="text-lg text-[#f8f5f2] font-medium">
-
-                  {meal.foodName}
-
-                </h3>
-
-                <p className="text-[#8f8478] text-sm mt-1">
-
-                  {meal.quantity}g
-
-                </p>
-
-              </div>
-
-              <div className="text-right">
-
-                <p className="text-[#f0e2d2] font-medium">
-
-                  {meal.calories} kcal
-
-                </p>
-
-                <p className="text-[#7f746a] text-sm mt-1">
-
-                  P {meal.protein}g • C {meal.carbs}g • F {meal.fat}g
-
-                </p>
-
-              </div>
-
-            </div>
-
-          ))
-        }
-
-      </div>
-
-    )
-  }
-
-</div>
 
       </div>
 
