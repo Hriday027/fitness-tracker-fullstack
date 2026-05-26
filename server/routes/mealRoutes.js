@@ -113,18 +113,71 @@ router.post("/add", authMiddleware, async (req, res) => {
 
 
 // GET USER MEALS
-
 router.get("/", authMiddleware, async (req, res) => {
 
   try {
 
+    // Today's date
+
+    const today = new Date();
+
+    today.setHours(0, 0, 0, 0);
+
+    // Tomorrow
+
+    const tomorrow = new Date(today);
+
+    tomorrow.setDate(today.getDate() + 1);
+
+    // Fetch only today's meals
+
     const meals = await Meal.find({
 
-      user: req.userId
+      user: req.userId,
+
+      date: {
+
+        $gte: today,
+
+        $lt: tomorrow
+
+      }
 
     }).sort({ createdAt: -1 });
 
     res.status(200).json(meals);
+
+  }
+
+  catch (error) {
+
+    res.status(500).json({
+
+      message: error.message
+
+    });
+
+  }
+
+});
+
+// DELETE MEAL
+
+router.delete("/:id", authMiddleware, async (req, res) => {
+
+  try {
+
+    await Meal.findByIdAndDelete(
+
+      req.params.id
+
+    );
+
+    res.status(200).json({
+
+      message: "Meal deleted successfully"
+
+    });
 
   } catch (error) {
 

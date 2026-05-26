@@ -60,33 +60,50 @@ router.get("/summary", authMiddleware, async (req, res) => {
       0
     );
 
-    // calculate net
-    const netCalories = totalIntake - totalBurned;
+        // recommended calories
 
-    // recommended calories
     const recommendedCalories =
+
       user.recommendedCalories || 2000;
 
+    const remainingCalories =
+
+      recommendedCalories - totalIntake;
+
     // status
+
     let status = "";
 
-    if (netCalories < recommendedCalories) {
-      status = "Calorie deficit";
+
+    if (remainingCalories > 500) {
+
+      status =
+
+        "Large calorie deficit today";
+
     }
 
-    else if (netCalories > recommendedCalories) {
-      status = "Calorie surplus";
+    else if (remainingCalories > 0) {
+
+      status =
+
+        "Balanced calorie intake";
+
     }
 
     else {
-      status = "Maintenance";
+
+      status =
+
+        "Daily calorie target exceeded";
+
     }
 
     res.status(200).json({
 
       totalIntake,
       totalBurned,
-      netCalories,
+      netCalories: remainingCalories,
       recommendedCalories,
       status
 
@@ -249,5 +266,137 @@ router.get("/workout-breakdown", authMiddleware, async (req, res) => {
   }
 
 });
+
+// WEEKLY NUTRITION ANALYTICS
+
+router.get(
+
+  "/weekly-nutrition",
+
+  authMiddleware,
+
+  async (req, res) => {
+
+    try {
+
+      const meals = await Meal.find({
+
+        user: req.userId
+
+      });
+
+
+      const weekDays = [
+
+        "Sun",
+        "Mon",
+        "Tue",
+        "Wed",
+        "Thu",
+        "Fri",
+        "Sat"
+
+      ];
+
+
+      const stats = {
+
+        Sun: {
+          calories: 0,
+          protein: 0
+        },
+
+        Mon: {
+          calories: 0,
+          protein: 0
+        },
+
+        Tue: {
+          calories: 0,
+          protein: 0
+        },
+
+        Wed: {
+          calories: 0,
+          protein: 0
+        },
+
+        Thu: {
+          calories: 0,
+          protein: 0
+        },
+
+        Fri: {
+          calories: 0,
+          protein: 0
+        },
+
+        Sat: {
+          calories: 0,
+          protein: 0
+        }
+
+      };
+
+
+      meals.forEach((meal) => {
+
+        const day =
+
+          weekDays[
+            new Date(meal.createdAt).getDay()
+          ];
+
+
+        stats[day].calories +=
+
+          meal.calories || 0;
+
+
+        stats[day].protein +=
+
+          meal.protein || 0;
+
+      });
+
+
+      const formattedData =
+
+        Object.keys(stats).map((day) => ({
+
+          day,
+
+          calories:
+
+            stats[day].calories,
+
+          protein:
+
+            stats[day].protein
+
+        }));
+
+
+      res.status(200).json(
+
+        formattedData
+
+      );
+
+    }
+
+    catch (error) {
+
+      res.status(500).json({
+
+        message: error.message
+
+      });
+
+    }
+
+  }
+
+);
 
 module.exports = router;

@@ -17,7 +17,7 @@ const workoutSchema = new mongoose.Schema({
 
   exercise: {
     type: String,
-    required: true
+    default: ""
   },
 
   sets: Number,

@@ -19,19 +19,63 @@ const userSchema = new mongoose.Schema({
 
   age: Number,
 
-  gender: String,
+  gender: {
+
+  type: String,
+
+  enum: [
+
+    "Male",
+    "Female",
+    "Other"
+
+  ]
+
+}, 
 
   height: Number,
 
   weight: Number,
 
-  activityLevel: String,
+  activityLevel: {
 
-  goal: String,
+  type: String,
+
+  enum: [
+
+    "Sedentary",
+    "Moderate",
+    "Active",
+    "Athlete"
+
+  ]
+
+},
+
+  goal: {
+
+  type: String,
+
+  enum: [
+
+    "Lean",
+    "Maintain",
+    "Bulk",
+    "Fat Loss"
+
+  ]
+
+},
 
   bmi: Number,
 
-  recommendedCalories: Number
+  recommendedCalories: Number,
+
+  recommendedProtein: Number,
+
+  recommendedCarbs: Number,
+
+  recommendedFat: Number
 
 }, { timestamps: true });
 
